@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Grupo Muzenza Capoeira</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  color: white;
+  background: url("fundo.png") no-repeat center center fixed;
+  background-size: cover;
+}
+
+/* CAMADA ESCURA */
+.overlay {
+  background: rgba(0,0,0,0.85);
+  min-height: 100vh;
+}
+
+/* 🔴 LED */
+.led {
+  text-align: center;
+  padding: 18px;
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 2px;
+
+  color: red;
+  border-top: 2px solid red;
+  border-bottom: 2px solid red;
+
+  animation: neon 1.2s infinite alternate;
+  text-shadow: 0 0 10px red, 0 0 25px red;
+}
+
+@keyframes neon {
+  from { opacity: 1; text-shadow: 0 0 5px red; }
+  to { opacity: 0.7; text-shadow: 0 0 25px red; }
+}
+
+/* MENU */
+.menu {
+  display: flex;
+  justify-content: space-around;
+  background: #111;
+  padding: 12px;
+  border-bottom: 2px solid red;
+}
+
+.menu button {
+  background: none;
+  border: none;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.menu button:hover {
+  color: red;
+}
+
+/* SEÇÕES */
+.section {
+  display: none;
+  padding: 10px;
+}
+
+.active {
+  display: block;
+}
+
+/* CARD */
+.card {
+  background: rgba(17,17,17,0.9);
+  margin: 10px 0;
+  padding: 10px;
+  border-left: 4px solid red;
+  border-radius: 8px;
+}
+
+/* INPUT */
+input, select {
+  padding: 10px;
+  margin: 5px 0;
+  width: 100%;
+  border-radius: 6px;
+  border: none;
+}
+
+/* BOTÃO */
+button {
+  padding: 10px;
+  background: red;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+/* TOTAL */
+.total {
+  background: rgba(17,17,17,0.9);
+  padding: 10px;
+  margin: 10px 0;
+  border-left: 4px solid yellow;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+/* WHATSAPP */
+.wa {
+  background: green;
+  color: white;
+  padding: 8px;
+  border-radius: 6px;
+  display: inline-block;
+  text-decoration: none;
+  margin-top: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+<!-- LED -->
+<div class="led">
+GRUPO MUZENZA CAPOEIRA CHAPADINHA-MA
+</div>
+
+<!-- MENU -->
+<div class="menu">
+  <button onclick="show('home')">Home</button>
+  <button onclick="show('alunos')">Alunos</button>
+  <button onclick="show('mensalidade')">Mensalidade</button>
+  <button onclick="show('eventos')">Eventos</button>
+</div>
+
+<!-- HOME -->
+<div id="home" class="section active">
+  <div class="total" id="totalAlunos">Total de Alunos: 0</div>
+
+  <div class="card">
+    Sistema profissional de capoeira<br><br>
+    ✔ Alunos<br>
+    ✔ Mensalidade<br>
+    ✔ Eventos<br>
+    ✔ WhatsApp integrado
+  </div>
+</div>
+
+<!-- ALUNOS -->
+<div id="alunos" class="section">
+  <h3>Cadastro de Alunos</h3>
+
+  <input id="nome" placeholder="Nome">
+  <input id="apelido" placeholder="Apelido">
+  <input id="cpf" placeholder="CPF">
+  <input id="tel" placeholder="WhatsApp (DDD + número)">
+
+  <button onclick="addAluno()">Cadastrar</button>
+
+  <div id="listaAlunos"></div>
+</div>
+
+<!-- MENSALIDADE -->
+<div id="mensalidade" class="section">
+  <h3>Mensalidade</h3>
+
+  <select id="selectAluno"></select>
+  <input id="valor" placeholder="Valor R$">
+
+  <button onclick="pagar()">Registrar</button>
+
+  <div id="listaPagamentos"></div>
+</div>
+
+<!-- EVENTOS -->
+<div id="eventos" class="section">
+  <h3>Eventos</h3>
+
+  <input id="evento" placeholder="Nome do evento">
+  <input id="data" placeholder="Data">
+
+  <button onclick="addEvento()">Adicionar</button>
+
+  <div id="listaEventos"></div>
+</div>
+
+<script>
+
+let alunos = JSON.parse(localStorage.getItem("alunos")) || [];
+let pagamentos = JSON.parse(localStorage.getItem("pagamentos")) || [];
+let eventos = JSON.parse(localStorage.getItem("eventos")) || [];
+
+/* MENU */
+function show(sec) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById(sec).classList.add("active");
+}
+
+/* ALUNOS */
+function addAluno() {
+  alunos.push({
+    nome: nome.value,
+    apelido: apelido.value,
+    cpf: cpf.value,
+    tel: tel.value
+  });
+
+  localStorage.setItem("alunos", JSON.stringify(alunos));
+  atualizar();
+}
+
+/* MENSALIDADE */
+function pagar() {
+  pagamentos.push({
+    aluno: alunos[selectAluno.value].nome,
+    valor: valor.value,
+    data: new Date().toLocaleDateString()
+  });
+
+  localStorage.setItem("pagamentos", JSON.stringify(pagamentos));
+  atualizar();
+}
+
+/* EVENTOS */
+function addEvento() {
+  eventos.push({
+    nome: evento.value,
+    data: data.value
+  });
+
+  localStorage.setItem("eventos", JSON.stringify(eventos));
+  atualizar();
+}
+
+/* ATUALIZAR */
+function atualizar() {
+
+  listaAlunos.innerHTML = "";
+  selectAluno.innerHTML = "";
+
+  alunos.forEach((a, i) => {
+
+    listaAlunos.innerHTML += `
+      <div class="card">
+        <b>${a.nome}</b> - ${a.apelido}<br>
+        CPF: ${a.cpf}<br>
+        📲 ${a.tel}<br>
+
+        <a class="wa" target="_blank"
+        href="https://wa.me/55${a.tel}?text=Olá%20${a.nome},%20mensagem%20do%20Grupo%20Muzenza%20Capoeira">
+        WhatsApp
+        </a>
+      </div>
+    `;
+
+    selectAluno.innerHTML += `<option value="${i}">${a.nome}</option>`;
+  });
+
+  totalAlunos.innerHTML = "Total de Alunos: " + alunos.length;
+
+  listaPagamentos.innerHTML = "";
+  pagamentos.forEach(p => {
+    listaPagamentos.innerHTML += `
+      <div class="card">
+        ${p.aluno} - R$ ${p.valor} (${p.data})
+      </div>
+    `;
+  });
+
+  listaEventos.innerHTML = "";
+  eventos.forEach(e => {
+    listaEventos.innerHTML += `
+      <div class="card">
+        ${e.nome} - ${e.data}
+      </div>
+    `;
+  });
+}
+
+atualizar();
+
+</script>
+
+</div>
+
+</body>
+</html>
